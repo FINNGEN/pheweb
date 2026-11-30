@@ -2,12 +2,12 @@ import React, { useContext } from "react";
 import { GeneContext, GeneState } from "./GeneContext";
 import { ConfigurationWindow } from "../Configuration/configurationModel";
 import { PqtlColocalizations as PqtlColocalizationsModel } from "./geneModel";
-import { Column } from "react-table-v6";
+import { Column } from "react-table";
 import { createTableColumns, genePqtlTableColumns, colocSubTable } from "../../common/commonTableColumn";
 import CommonDownloadTable, { DownloadTableProps } from "../../common/CommonDownloadTable";
 import commonLoading from "../../common/CommonLoading";
-import ReactTable from 'react-table-v6';
-import 'react-table-v6/react-table.css';
+import ReactTable from 'react-table';
+import 'react-table/react-table.css';
 
 declare let window: ConfigurationWindow;
 const { config : { userInterface } = { userInterface : undefined } } = window;

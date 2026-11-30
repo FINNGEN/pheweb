@@ -3,7 +3,7 @@
 import React from "react";
 import { variantFromStr } from "./commonModel";
 import { cellNumber, cellText, variantLink } from "./commonFormatter";
-import { Cell } from "react-table-v6";
+import { Cell } from "react-table";
 
 test('get search results : trivial', () => {
   expect(cellText({ value: undefined } as unknown as Cell)).toBe('NA')

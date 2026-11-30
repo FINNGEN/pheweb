@@ -1,5 +1,5 @@
 import { TableColumnConfiguration } from "../../common/commonTableColumn";
-import { SortingRule } from "react-table-v6";
+import { SortingRule } from "react-table";
 
 export namespace LOF {
 

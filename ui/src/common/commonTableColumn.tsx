@@ -1,4 +1,4 @@
-import { Column, HeaderProps, Renderer } from "react-table-v6";
+import { Column, HeaderProps, Renderer } from "react-table";
 import React from "react";
 import ReactDOMServer from "react-dom/server";
 import { CasualVariant, Colocalization, variantFromStr, variantToPheweb, variantToStr } from './commonModel';
@@ -15,7 +15,7 @@ import matchSorter from 'match-sorter';
 import ReactTooltip from "react-tooltip";
 import { ConfigurationWindow } from '../components/Configuration/configurationModel';
 import { compose } from './commonUtilities';
-import { Row } from "react-table-v6";
+import { Row } from "react-table";
 
 declare let window: ConfigurationWindow;
 const defaultRisteysURLPrefix = window?.config?.application?.risteysURLPrefix||'https://risteys.finregistry.fi/phenocode/';

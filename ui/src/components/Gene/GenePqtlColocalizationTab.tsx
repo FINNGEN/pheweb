@@ -9,7 +9,7 @@ import { PqtlColocalizations, GeneColocalizations } from "./geneModel";
 import ColocalizationSourcesSummary from '../Region/Colocalization/ColocalizationSourcesSummary';
 import {colocTypesSummaryData as summaryData} from '../../common/commonModel'
 
-import 'react-table-v6/react-table.css';
+import 'react-table/react-table.css';
 
 declare let window: ConfigurationWindow;
 const { config } = window;

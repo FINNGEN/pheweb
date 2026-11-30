@@ -1,9 +1,9 @@
 import React, { ReactElement, useEffect, useState } from "react";
-import ReactTable from "react-table-v6";
+import ReactTable from "react-table";
 import commonLoading from "./CommonLoading";
 import { createCSVLinkHeaders } from "./commonTableColumn";
 import { CSVLink } from "react-csv";
-import { Column, SortingRule } from "react-table-v6";
+import { Column, SortingRule } from "react-table";
 
 
 /* Abstraction is broken here see:

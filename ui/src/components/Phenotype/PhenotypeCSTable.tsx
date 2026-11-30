@@ -1,10 +1,10 @@
 import React, { useContext, useState } from "react";
-import ReactTable  from "react-table-v6";
+import ReactTable  from "react-table";
 import { csTableCols, csInsideTableCols, createTableColumns } from "../../common/commonTableColumn";
 import { PhenotypeContext, PhenotypeState } from "./PhenotypeContext";
 import { CredibleSet, LocusGroupEntry, PhenotypeVariantRow } from "./phenotypeModel";
 import { getGroup } from "./phenotypeAPI";
-import { Column } from "react-table-v6";
+import { Column } from "react-table";
 import CommonDownloadTable, { DownloadTableProps } from "../../common/CommonDownloadTable";
 import { ConfigurationWindow } from "../Configuration/configurationModel";
 
