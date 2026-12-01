@@ -15,7 +15,7 @@ import matchSorter from 'match-sorter';
 import ReactTooltip from "react-tooltip";
 import { ConfigurationWindow } from '../components/Configuration/configurationModel';
 import { compose } from './commonUtilities';
-import { Row } from "react-table-v6";
+import { Row } from "react-table";
 
 declare let window: ConfigurationWindow;
 const defaultRisteysURLPrefix = window?.config?.application?.risteysURLPrefix||'https://risteys.finregistry.fi/phenocode/';
@@ -57,7 +57,8 @@ const tofixed = (v,n) => {
 }
 
 const numberCellFormatter = (props) : number => props.value ? (props.value).toLocaleString('en-US') : props.value;
-export const optionalCellNumberFormatter = (props) => isNaN(+props.value) || props.value === "" ? props.value : numberCellFormatter(props);
+// numeric strings are converted first, toLocaleString only adds separators to numbers
+export const optionalCellNumberFormatter = (props) => isNaN(Number(props.value)) || props.value === "" ? props.value : numberCellFormatter({ ...props, value: Number(props.value) });
 
 const scientificCellFormatter = (props) : string => (+props.value).toExponential(1);
 export const optionalCellScientificFormatter = (props) => isNaN(+props.value) || props.value === "" || props.value === null ? props.value : scientificCellFormatter(props);
@@ -175,10 +176,10 @@ export const risteysURLFormatter = (props) => {
     // to avoid adding the hidden helper columns into the table, let's read them from 'original' field
     const row = props.original ?? props.row;
     const phenocode=row?.phenocode?.replace("_EXALLC", "").replace("_EXMORE", "");
-    const hasRisteys=(typeof(row.hasRisteys) === "boolean") ? row.hasRisteys : true;
-    const risteysPhenocode = row.risteysPhenocode ?? phenocode;
-    const risteysURLPrefix = row.risteysURLPrefix  ?? defaultRisteysURLPrefix;
-    const risteysURL = row.risteysURL ?? `${risteysURLPrefix}${risteysPhenocode}`;
+    const hasRisteys=(typeof(row?.hasRisteys) === "boolean") ? row.hasRisteys : true;
+    const risteysPhenocode = row?.risteysPhenocode ?? phenocode;
+    const risteysURLPrefix = row?.risteysURLPrefix  ?? defaultRisteysURLPrefix;
+    const risteysURL = row?.risteysURL ?? `${risteysURLPrefix}${risteysPhenocode}`;
     return hasRisteys ? risteysURL : null;
 }
 

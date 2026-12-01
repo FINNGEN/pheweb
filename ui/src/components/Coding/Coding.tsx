@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { RouteComponentProps } from "react-router-dom";
 import ReactTooltip from "react-tooltip";
-import 'react-table-v6/react-table.css';
+import 'react-table/react-table.css';
 import { ConfigurationWindow } from "../Configuration/configurationModel";
 import { setPageTitle } from "../../common/commonUtilities";
 import HelpText from "../../common/CommonHelpText";

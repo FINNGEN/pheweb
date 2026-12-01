@@ -6,8 +6,8 @@ import { Column } from "react-table";
 import { createTableColumns, geneColocTableColumns, phenoColocSubTable } from "../../common/commonTableColumn";
 import CommonDownloadTable, { DownloadTableProps } from "../../common/CommonDownloadTable";
 import commonLoading from "../../common/CommonLoading";
-import ReactTable from 'react-table-v6';
-import 'react-table-v6/react-table.css';
+import ReactTable from 'react-table';
+import 'react-table/react-table.css';
 
 
 declare let window: ConfigurationWindow;

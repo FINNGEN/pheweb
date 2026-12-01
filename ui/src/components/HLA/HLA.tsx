@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import HLAModel from "./HLAModel";
 import { ConfigurationWindow } from "../Configuration/configurationModel";
-import 'react-table-v6/react-table.css';
+import 'react-table/react-table.css';
 import { getTopHLAResults, getByPhenocode, getByGene, getByVariant } from "./HLAAPI";
 import Search from "./HLASearch";
 import defaultConfig from "./HLAConfig";

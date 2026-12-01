@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import ReactTable  from "react-table-v6";
+import ReactTable  from "react-table";
 import { csTableCols, csInsideTableCols, createTableColumns } from "../../common/commonTableColumn";
 import { PhenotypeContext, PhenotypeState } from "./PhenotypeContext";
 import { CredibleSet, LocusGroupEntry, PhenotypeVariantRow } from "./phenotypeModel";

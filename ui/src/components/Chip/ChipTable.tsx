@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import ReactTable from "react-table-v6";
+import ReactTable from "react-table";
 import { chipDataStorageKey, fetchData, setData, State } from "./features/chipTableSlice";
 import { chipTableColumns, createTableColumns } from "../../common/commonTableColumn";
 import { mustacheDiv } from "../../common/commonUtilities";
