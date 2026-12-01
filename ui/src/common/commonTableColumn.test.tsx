@@ -51,10 +51,10 @@ test("optionaCellNumberFormatter handles empty string", () => {
   expect(actual).toBe(expected)
 });
 
-test("optionalCellScientificFormatter handles numbers", () => {
-  const actual = optionalCellNumberFormatter({ value : "1.0" })
-  const expected = 1
-  expect(actual).toBe(expected)
+test("optionalCellNumberFormatter handles numbers", () => {
+  expect(optionalCellNumberFormatter({ value : "1.0" })).toBe("1")
+  expect(optionalCellNumberFormatter({ value : "12345" })).toBe("12,345")
+  expect(optionalCellNumberFormatter({ value : 12345 })).toBe("12,345")
 });
 
 test("optionalCellDecimalFormatter handles empty string", () => {
@@ -176,17 +176,17 @@ test("check risteys link formatter : risteysLinkFormatter", () => {
   expect(actual).toStrictEqual(expected);
 });
 
-test("risteys link cell : risteysLinkCell", () => {
+test("risteys url : risteysURLFormatter", () => {
   const parameters = [
-    { "value" : "T2D"},
-    { "value" : "T2D", "row" : { "hasRisteys" : true } },
-    { "value" : "T2D", "row" : { "hasRisteys" : false } },
-    { "value" : "T2D", "row" : { "risteysPhenocode" : "AB1TUBERCU_MILIARY" } },
-    { "row" : { "risteysPhenocode" : "AB1TUBERCU_MILIARY" } },
-    { "value" : "T2D", "row" : { "risteysURLPrefix" : "http://localhost/" } },
-    { "value" : "T2D", "row" : { "risteysURL" : "http://localhost/T2D" } },
-
-
+    { "original" : { "phenocode" : "T2D" } },
+    { "original" : { "phenocode" : "T2D", "hasRisteys" : true } },
+    { "original" : { "phenocode" : "T2D", "hasRisteys" : false } },
+    { "original" : { "phenocode" : "T2D", "risteysPhenocode" : "AB1TUBERCU_MILIARY" } },
+    { "original" : { "risteysPhenocode" : "AB1TUBERCU_MILIARY" } },
+    { "original" : { "phenocode" : "T2D", "risteysURLPrefix" : "http://localhost/" } },
+    { "original" : { "phenocode" : "T2D", "risteysURL" : "http://localhost/T2D" } },
+    // suffixes are stripped, and row is used when there is no original
+    { "row" : { "phenocode" : "T2D_EXALLC" } },
   ]
   const actual = parameters.map(risteysURLFormatter);
   const expected = [
@@ -197,13 +197,16 @@ test("risteys link cell : risteysLinkCell", () => {
     "https://risteys.finregistry.fi/phenocode/AB1TUBERCU_MILIARY",
     "http://localhost/T2D",
     "http://localhost/T2D",
+    "https://risteys.finregistry.fi/phenocode/T2D",
   ];
   expect(actual).toStrictEqual(expected);
+  // a cell without row data must not crash the table
+  expect(() => risteysURLFormatter({ "value" : "T2D" })).not.toThrow();
 });
 
 test("risteys link cell : risteysLinkCell", () => {
   const parameters = [
-    { "value" : "T2D"},
+    { "original" : { "phenocode" : "T2D" } },
   ]
   const actual = parameters.map(risteysLinkCell);
   const expected = [

@@ -20,7 +20,7 @@ test("capitalizeFirstLetter", () => {
     expect(capitalizeFirstLetter("world")).toBe("World")
     expect(capitalizeFirstLetter("")).toBe("")
     expect(capitalizeFirstLetter(null)).toBe("")
-    expect(capitalizeFirstLetter("test")).toBe("test")
+    expect(capitalizeFirstLetter("test")).toBe("Test")
 });
 
 
