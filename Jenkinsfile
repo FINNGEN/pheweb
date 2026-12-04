@@ -1,6 +1,7 @@
 // Builds a release image only when pheweb/version.py on master has a version
-// that is not in the registry yet, i.e. after `pheweb version patch|minor|major`.
+// that is not in the registry yet, i.e. after `scripts/bump_version.sh patch|minor|major`.
 // Other commits finish early as NOT_BUILT.
+// After the image is pushed, the built commit is tagged as v<version> on GitHub.
 pipeline {
   agent { label 'docker' }
 
@@ -14,6 +15,8 @@ pipeline {
   environment {
     REGISTRY = 'europe-west1-docker.pkg.dev/phewas-development/fg-phewas-registry'
     IMAGE    = "${REGISTRY}/pheweb"
+    GIT_PUSH_CREDENTIALS = 'github-token'
+    GIT_PUSH_URL         = 'https://github.com/FINNGEN/pheweb.git'
   }
 
   stages {
@@ -79,6 +82,19 @@ pipeline {
             image.push(env.VERSION)
             image.push('latest')
           }
+        }
+      }
+    }
+
+    stage('Tag') {
+      when { environment name: 'RELEASE', value: 'true' }
+      steps {
+        withCredentials([gitUsernamePassword(credentialsId: env.GIT_PUSH_CREDENTIALS)]) {
+          sh '''set -eu
+            git -c user.name=Jenkins -c user.email=jenkins@noreply \\
+              tag -a "v${VERSION}" -m "Release v${VERSION}" "${GIT_COMMIT}"
+            git push "${GIT_PUSH_URL}" "refs/tags/v${VERSION}"
+          '''
         }
       }
     }
