@@ -1732,7 +1732,7 @@ class DataFactory(object):
     def get_finemapping_dao(self):
         return self.dao_impl["finemapping"] if "finemapping" in self.dao_impl else None
 
-    def get_autoreporting_dao(self):
+    def get_autoreporting_dao(self)-> AutoreportingDao|None:
         return (
             self.dao_impl["autoreporting"] if "autoreporting" in self.dao_impl else None
         )

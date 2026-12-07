@@ -503,10 +503,9 @@ class ServerJeeves(object):
     def get_autoreport(self, phenocode) -> List[Dict[str,Union[str,int,float,bool]]] :
         """Get autoreporting group report data.
         If autoreporting dao is available, returns a list of records for that endpoint, otherwise None.
-        If UKBB dao is available, augments loci with matching UKBB pvals and betas.
         """
-        if (self.autoreporting_dao == None):
-            return None
+        if self.autoreporting_dao is None:
+            return []
         data = self.autoreporting_dao.get_group_report(phenocode)
         #fix data representation
         for record in data:
@@ -519,26 +518,6 @@ class ServerJeeves(object):
                         record[key] = "inf"
                     elif record[key] == float("-inf"):
                         record[key] = "-inf"
-            record["ukbb_pval"]="NA"
-            record["ukbb_beta"]="NA"
-        #if no UKBB DAO, return as is
-        if self.ukbb_dao == None:
-            return data
-        # fill in ukbb data
-        var_strs = [a["locus_id"].replace("chr","").split("_") for a in data]
-        variants = [Variant(v[0],v[1],v[2],v[3]) for v in var_strs]
-        ukbbvars = self.ukbb_dao.get_matching_results(phenocode, variants)
-        ukbb_vals = {}
-        for var in ukbbvars.keys():
-            ukbb_vals["chr{}_{}_{}_{}".format(var.chr,var.pos,var.ref,var.alt)] = {
-                "pval":ukbbvars[var]["pval"],
-                "beta":ukbbvars[var]["beta"]
-
-            }
-        for r in data:
-            if r["locus_id"] in ukbb_vals:
-                r["ukbb_pval"] = ukbb_vals[r["locus_id"]]["pval"]
-                r["ukbb_pval"] = ukbb_vals[r["locus_id"]]["beta"]
         return data
 
 
@@ -555,16 +534,15 @@ class ServerJeeves(object):
         af_alt
         af_alt_cases
         af_alt_controls
-        enrichment_nfsee
+        enrichment (or enrichment_nfsee, but this will trigger a deprecation note in logs)
         cs_prob
         functional_category
         trait_name
         r2_to_lead
         INFO
         """
-        abort = [a == None for a in [self.autoreporting_dao, self.annotation_dao]]
-        if any(abort):
-            return None
+        if self.autoreporting_dao is None:
+            return []
         data=self.autoreporting_dao.get_group_variants(phenocode, locus_id)
         if not data:
             return []
@@ -579,18 +557,23 @@ class ServerJeeves(object):
             "af_alt",
             "af_alt_cases",
             "af_alt_controls",
-            "enrichment_nfsee",
+            "enrichment",
             "cs_prob",
             "functional_category",
             "trait_name",
             "r2_to_lead",
             "INFO"
         ]
+        cols = list(data[0].keys())
         #check for columns
-        missing_columns = [a for a in required_columns if a not in data[0].keys()]
-        missing_info = True if missing_columns == ["INFO"] else False
-        if missing_columns not in [[],["INFO"]]:
-            msg = f"Error in server_jeeves.get_autoreport_variants: Output of autoreporting_dao.get_group_variants is missing columns {missing_columns}, when only INFO is allowed to be missing. Check autoreporting db contents."
+        missing_columns = [a for a in required_columns if a not in cols]
+        deprecated_enrichment = True if ("enrichment" in missing_columns) and ("enrichment_nfsee" in cols) else False
+        if deprecated_enrichment:
+            print("Warning: Autoreporting DB contains deprecated enrichment_nfsee column. Replace with enrichment when possible.")
+            for d in data:
+                d["enrichment"] = d["enrichment_nfsee"]
+        if any([a for a in missing_columns if not (a in ["INFO","enrichment"]) ]):
+            msg = f"Error in server_jeeves.get_autoreport_variants: Output of autoreporting_dao.get_group_variants is missing columns {missing_columns}. Check autoreporting db contents."
             print(msg)
             raise Exception(msg)
         #limit records to required columns
@@ -608,24 +591,6 @@ class ServerJeeves(object):
                 aggregated[row["variant"]]["trait_name"] = trait_merge_func(aggregated[row["variant"]]["trait_name"],row["trait_name"])
         values = [a for a in aggregated.values()]
 
-        if missing_info:
-
-            #missing info, replace it from annotation file
-            print("Warning: Missing INFO in autoreporting group variant table. Please update autoreporting mysql db with new import script.")
-
-            list_of_vars = []
-            variants = list(set([a["variant"] for a in values]))
-            for variant in variants:
-                v=variant.replace("chr","").split("_")
-                c = int(v[0].replace("X","23").replace("Y","24").replace("MT","25").replace("M","25"))
-                list_of_vars.append(Variant(c,v[1],v[2],v[3]))
-            fg_data = self.annotation_dao.add_variant_annotations(list_of_vars,True)
-            # flatten
-            fg_data = {a.varid:a.get_annotations()["annot"]["INFO"] for a in fg_data}
-            #fill info back
-            for record in values:
-                vid = record["variant"].replace("chr","").replace("_",":").replace("X","23").replace("Y","24").replace("MT","25").replace("M","25")
-                record["INFO"] = fg_data.get(vid,"NA")
         # fix data representation to format supported by json
         for record in values:
             for key in record:
