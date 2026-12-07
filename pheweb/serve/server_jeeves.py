@@ -569,7 +569,7 @@ class ServerJeeves(object):
         missing_columns = [a for a in required_columns if a not in cols]
         deprecated_enrichment = True if ("enrichment" in missing_columns) and ("enrichment_nfsee" in cols) else False
         if deprecated_enrichment:
-            print("Warning: AUtoreporting DB contains deprecated enrichment_nfsee column. Replace with enrichment when possible.")
+            print("Warning: Autoreporting DB contains deprecated enrichment_nfsee column. Replace with enrichment when possible.")
             for d in data:
                 d["enrichment"] = d["enrichment_nfsee"]
         if any([a for a in missing_columns if not (a in ["INFO","enrichment"]) ]):
