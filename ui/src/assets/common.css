@@ -329,3 +329,10 @@ border {}
         display: none;
     }
 }
+
+/* rows of variants with low imputation INFO score (issue #692) */
+/* !important so it also overrides inline cell colours, e.g. green FIN enrichment */
+.rt-tr.low-info-variant,
+.rt-tr.low-info-variant * {
+    color: #999999 !important;
+}

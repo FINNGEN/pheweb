@@ -14,6 +14,7 @@ import VariantContextProvider from "./VariantContext"
 import VariantLavaaPlot from "./VariantLavaaPlot"
 import { notBottom, promiseValues } from '../../common/commonPromise';
 import {RouteComponentProps} from "react-router-dom";
+import { isLowInfo, lowInfoMessage } from "../../common/commonLowInfo";
 declare let window: ConfigurationWindow;
 const { config } = window;
 
@@ -497,9 +498,16 @@ const Variant = (props : Props) => {
   },[variantData, setBioBankURL,bioBankURL]);
 
   const isQCVariantFound = () =>  variantData && Object.hasOwn(variantData, 'qc_variant_results') &&  Object.keys(variantData['qc_variant_results']).length > 0 && variantData['qc_variant_results'].constructor === Object;
+  const variantInfo = variantData?.variant?.annotation?.annot?.INFO
   // lazy load
   const content = () => <VariantContextProvider>
     <React.Fragment>
+      {'results' in variantData && isLowInfo(variantInfo) &&
+        <div className="col-xs-12">
+          <div className="alert alert-danger" role="alert" id="low-info-warning">
+            <strong>{lowInfoMessage}</strong> INFO score of this variant is {scientificFormatter(+variantInfo)}.
+          </div>
+        </div>}
       <div>
         <div className="variant-info col-xs-12">
           {'results' in variantData && mustacheDiv(banner,bannerData(variantData, bioBankURL))}
