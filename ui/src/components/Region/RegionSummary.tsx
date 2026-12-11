@@ -9,7 +9,7 @@ const RegionSummary =  (props : Props) => {
     if(region) {
         const { phenotype } = region;
         return (<div className="pheno-info">
-                <p><b>{phenotype.num_cases}</b> cases, <b>{phenotype.num_controls}</b> controls</p>
+                <p><b>{phenotype.num_cases?.toLocaleString("en-US")}</b> cases, <b>{phenotype.num_controls?.toLocaleString("en-US")}</b> controls</p>
                 <p>{phenotype.category}</p>
                 { <RegionFinemapSummary/>}
             </div>)
