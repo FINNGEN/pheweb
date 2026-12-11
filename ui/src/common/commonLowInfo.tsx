@@ -14,7 +14,7 @@ export const lowInfoMessage: string =
 
 const parseInfo = (value: unknown): number | undefined => {
   if (value === null || value === undefined || value === "") return undefined;
-  const info = +value;
+  const info = Number(value);
   return isNaN(info) ? undefined : info;
 };
 
