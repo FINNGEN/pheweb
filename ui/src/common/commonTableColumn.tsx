@@ -2356,7 +2356,7 @@ Cell: optionalCellScientificFormatter,
 minWidth: 40,
 }, {
 Header: () => (<span title="Finnish Enrichment" style={{textDecoration: 'underline'}}>Finnish enrichment</span>),
-accessor: 'enrichment_nfsee',
+accessor: 'enrichment',
 filterMethod: (filter, row) => Math.abs(row[filter.id]) >= +filter.value,
 Cell: optionalCellScientificFormatter ,
 minWidth: 50,
