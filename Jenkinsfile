@@ -52,7 +52,6 @@ pipeline {
     stage('Build') {
       when { environment name: 'RELEASE', value: 'true' }
       steps {
-        sh "sed -i 's|COMMIT_SHA|PHEWEB VERSION : ${VERSION}|' ui/src/common/commonConstants.tsx"
         script {
           docker.build("${IMAGE}:${VERSION}", "--pull -f deploy/Dockerfile ./")
         }

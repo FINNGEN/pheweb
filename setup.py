@@ -56,7 +56,6 @@ setup(
         'google-api-python-client~=2.167.0',
         'google-auth~=2.34.0',
         'google-auth-httplib2~=0.2.0',
-        'google-compute-engine~=2.8.13',
         'rauth~=0.7',
         'pysam~=0.23.0',
         'marisa-trie~=1.2.1',
@@ -81,7 +80,6 @@ setup(
         'mysqlclient>=2.0.1',
         'smart_open[gcs]~=7.1.0',
         'prometheus-flask-exporter~=0.23.2',
-        'tiledb~=0.33.6',
     ],
     dependency_links=[],
     tests_require=[
