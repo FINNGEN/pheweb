@@ -18,6 +18,12 @@ export const variantLink = (variant : Variant | undefined) : JSX.Element => {
 export const decimalFormatter = (value, nan = 'NA') => isNaN(+value) ? (nan == null?value:nan) : (+value).toPrecision(3);
 Handlebars.registerHelper("decimalFormatter", decimalFormatter);
 
+/* INFO scores are always shown as a plain decimal number (never in
+ * scientific notation), e.g. 0.987
+ */
+export const infoFormatter = (value, nan = 'NA') => value === null || value === "" || isNaN(+value) ? (nan == null?value:nan) : (+value).toFixed(3);
+Handlebars.registerHelper("infoFormatter", infoFormatter);
+
 export const numberFormatter = (value, nan = 'NA') => isNaN(+value) ? (nan == null?value:nan) : (+value).toString();
 Handlebars.registerHelper("numberFormatter", numberFormatter);
 

@@ -7,7 +7,7 @@ import {mustacheDiv, setPageTitle} from "../../common/commonUtilities"
 import { handleQCVariantError, hasError, isLoading } from "../../common/CommonLoading"
 import VariantTable from "./VariantTable"
 import VariantLocusZoom from "./VariantLocusZoom"
-import { numberFormatter, scientificFormatter } from "../../common/commonFormatter"
+import { infoFormatter, numberFormatter, scientificFormatter } from "../../common/commonFormatter"
 import ReactTooltip from "react-tooltip"
 import { finEnrichmentLabel } from "../Finngen/finngenGnomad"
 import VariantContextProvider from "./VariantContext"
@@ -290,15 +290,15 @@ export const createVariantSummary = (variantData : VariantModel.Data) : VariantS
       })
       .map(function(k) { return annot[k] })
       .map(x => +x).filter(x => !isNaN(x));
-      let [start, stop] = [ scientificFormatter(Math.min(...infos)),
-                            scientificFormatter(Math.max(...infos))];
+      let [start, stop] = [ infoFormatter(Math.min(...infos)),
+                            infoFormatter(Math.max(...infos))];
       const filter = (key) => key.indexOf('INFO_') === 0
       const reshape = (key) => {
-        return { key : key.replace(/INFO_|\.calls|_Drem|_R[1-9]/g, ''), value : scientificFormatter(+annot[key]) }
+        return { key : key.replace(/INFO_|\.calls|_Drem|_R[1-9]/g, ''), value : infoFormatter(annot[key]) }
       }
       let properties = annot === undefined || annot === null ? []  : Object.keys(annot).filter(filter).map(reshape)
 
-      infoRange  = { value : scientificFormatter(info),
+      infoRange  = { value : infoFormatter(info),
                      start,
                      stop ,
                      properties }
@@ -505,7 +505,7 @@ const Variant = (props : Props) => {
       {'results' in variantData && isLowInfo(variantInfo) &&
         <div className="col-xs-12">
           <div className="alert alert-danger" role="alert" id="low-info-warning">
-            <strong>{lowInfoMessage}</strong> INFO score of this variant is {scientificFormatter(+variantInfo)}.
+            <strong>{lowInfoMessage}</strong> INFO score of this variant is {infoFormatter(variantInfo)}.
           </div>
         </div>}
       <div>

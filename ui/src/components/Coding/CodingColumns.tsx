@@ -3,6 +3,7 @@ import ReactDOM from "react-dom";
 import { Link } from "react-router-dom";
 import { Column } from "react-table";
 import { createHeader, wordFilter } from "../../common/commonTableColumn";
+import { infoFormatter } from "../../common/commonFormatter";
 import { ConfigurationWindow } from "../Configuration/configurationModel";
 import { clusterPlotURL } from "./CodingAPI";
 import CodingModel from "./CodingModel";
@@ -278,7 +279,7 @@ export const codingTableColumns = (rows: Row[], tips: { [key: string]: string },
       ...numberColumn,
       Header: header("INFO"),
       accessor: "info",
-      Cell: ({ value }) => value === null ? "NA" : value.toPrecision(3),
+      Cell: ({ value }) => infoFormatter(value),
       Filter: OnlyChipFilter,
       // only chip: variants without imputation INFO
       filterMethod: (filter, row) => !filter.value || row[filter.id] === null,

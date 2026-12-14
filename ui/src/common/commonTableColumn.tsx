@@ -6,6 +6,7 @@ import {
   scientificFormatter,
   shortNumberFormatter,
   decimalFormatter,
+  infoFormatter,
   cellText,
   cellNumber,
   variantLink,
@@ -51,6 +52,7 @@ export const pValueSentinel = 5e-324;
 const textCellFormatter : <X>( props : {value : X}) => X = (props) => props.value;
 const decimalCellFormatter : <X>( props : {value : X}) => string = (props) => (+props.value).toPrecision(3);
 export const optionalCellDecimalFormatter = (props) => isNaN(+props.value) || props.value === "" ? props.value : decimalCellFormatter(props);
+export const optionalCellInfoFormatter = (props) => infoFormatter(props.value, null);
 
 const tofixed = (v,n) => {
     return typeof(v) == typeof(0) ? v.toFixed(n) : v
@@ -256,6 +258,8 @@ const formatters = {
 
   "scientific": scientificCellFormatter,
   "optionalScientific": optionalCellScientificFormatter,
+
+  "info": optionalCellInfoFormatter,
 
   "pValue": pValueCellFormatter,
 
@@ -691,7 +695,7 @@ const phenotypeColumns = {
         </div>);
       },
       sortMethod: naSmallSorter,
-      Cell: optionalCellDecimalFormatter,
+      Cell: optionalCellInfoFormatter,
       width: columnWith(120)
     },
     categoryIndex: {
@@ -1057,7 +1061,7 @@ const phenotypeColumns = {
         Header: () => (<span title="INFO score" style={{ textDecoration: "underline" }}>INFO</span>),
         accessor: "info",
         filterMethod: (filter, row) => row[filter.id] >= +filter.value,
-        Cell: props => isNaN(+props.value) ? "NA" : (+props.value).toPrecision(3),
+        Cell: props => infoFormatter(props.value),
         minWidth: 80
       },
 
@@ -1435,7 +1439,7 @@ const phenotypeColumns = {
       accessor: 'INFO',
       filterMethod: (filter, row) => row[filter.id] >= filter.value,
       width: Math.min(60, 60 / maxTableWidth * window.innerWidth),
-      Cell: optionalCellScientificFormatter
+      Cell: optionalCellInfoFormatter
     },
     finnGenBeta: {
       Header: () => (<span title="effect size beta in FinnGen" style={{ textDecoration: 'underline' }}>beta</span>),
@@ -2352,7 +2356,7 @@ minWidth: 40,
 Header: () => (<span title="INFO" style={{textDecoration: 'underline'}}>INFO</span>),
 accessor: 'INFO',
 filterMethod: (filter, row) => Math.abs(row[filter.id]) >= +filter.value,
-Cell: optionalCellScientificFormatter,
+Cell: optionalCellInfoFormatter,
 minWidth: 40,
 }, {
 Header: () => (<span title="Finnish Enrichment" style={{textDecoration: 'underline'}}>Finnish enrichment</span>),
