@@ -23,6 +23,13 @@ export const createTitle = (query: string | undefined) => query ? `coding ${quer
 const summary = (data: CodingModel.Data, query: string) =>
   `${query.toUpperCase()}: associations for ${new Set(data.results.map(row => row.variant)).size} coding variants`
 
+// template placeholders: {gene}, {variants}, {threshold}
+export const filterNotice = (template: string, gene: string, filter: CodingModel.Filter) =>
+  template
+    .replace(/{gene}/g, gene.toUpperCase())
+    .replace(/{variants}/g, String(filter.variants))
+    .replace(/{threshold}/g, filter.p_value_threshold.toExponential())
+
 const Coding = (props: Props) => {
   const { variant, gene } = props.match.params;
   const query = variant ?? gene;
@@ -61,6 +68,10 @@ const Coding = (props: Props) => {
       </div>
       <Search />
       {codingData && <p>{query ? summary(codingData, query) : (config.top ?? defaultConfig.top)}</p>}
+      {codingData?.filter && gene &&
+        <div className="alert alert-warning" role="alert" id="coding-filter-notice">
+          <strong>{filterNotice(config.filtered ?? defaultConfig.filtered, gene, codingData.filter)}</strong>
+        </div>}
       <CodingTable data={codingData}
                    error={error}
                    tips={config.tip ?? defaultConfig.tip}

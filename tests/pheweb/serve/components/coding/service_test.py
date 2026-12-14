@@ -12,6 +12,7 @@ from pheweb.serve.components.coding.model import CodingDB, JeevesContext
 from pheweb.serve.components.coding.service import coding, get_dao
 
 ROW = {"phenocode": "AB1_CANDIDIASIS", "variant": "1-925969-C-T"}
+FILTER = {"p_value_threshold": 0.01, "min_variants": 19, "variants": 120}
 
 
 class FakeCodingDAO(CodingDB):
@@ -32,6 +33,8 @@ class FakeCodingDAO(CodingDB):
         return {"results": [ROW] if found else []}
 
     def get_by_gene(self, gene):
+        if gene == "TTN":
+            return {"results": [ROW], "filter": FILTER}
         return {"results": [ROW] if gene == "SAMD11" else []}
 
     def get_autocomplete(self, query):
@@ -135,6 +138,13 @@ def test_gene(client) -> None:
     response = client.get("/api/v1/coding/gene/SAMD11")
     assert response.status_code == 200
     assert response.get_json() == {"results": [ROW]}
+
+
+@pytest.mark.unit
+def test_gene_filtered(client) -> None:
+    response = client.get("/api/v1/coding/gene/TTN")
+    assert response.status_code == 200
+    assert response.get_json() == {"results": [ROW], "filter": FILTER}
 
 
 @pytest.mark.unit

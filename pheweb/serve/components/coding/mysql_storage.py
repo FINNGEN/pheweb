@@ -179,14 +179,23 @@ class CodingMysqlDAO(CodingDB, MysqlDAO):
         with self._results_cursor() as cursor:
             cursor.execute(GENE_VARIANT_COUNT_SQL, (gene,))
             variants = cursor.fetchall()[0]['variants']
-            if variants >= self.large_gene_min_variants:
+            filtered = variants >= self.large_gene_min_variants
+            if filtered:
                 min_mlogp = -math.log10(self.large_gene_threshold)
             else:
                 # max_mlogp is >= 0, so -1 keeps every row
                 min_mlogp = -1
             cursor.execute(GENE_RESULTS_SQL, (gene, min_mlogp))
             rows = cursor.fetchall()
-        return {'results': [format_row(row) for row in rows]}
+        result = {'results': [format_row(row) for row in rows]}
+        if filtered:
+            # tells the UI that only part of the results are shown
+            result['filter'] = {
+                'p_value_threshold': self.large_gene_threshold,
+                'min_variants': self.large_gene_min_variants,
+                'variants': variants,
+            }
+        return result
 
     def get_autocomplete(self, query: str):
         query = query.strip()

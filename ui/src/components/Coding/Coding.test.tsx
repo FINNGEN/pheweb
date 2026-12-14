@@ -1,6 +1,7 @@
 /* eslint-env jest */
 
-import { createTitle } from "./Coding";
+import { createTitle, filterNotice } from "./Coding";
+import defaultConfig from "./CodingConfig";
 import { nullLastSort, pValueRepr } from "./CodingColumns";
 
 test('coding title', () => {
@@ -18,4 +19,10 @@ test('nulls sort last in both directions', () => {
 test('p-value representation', () => {
     expect(pValueRepr(2)).toBe("1.00e-2");
     expect(pValueRepr(400)).toBe("1e-400");
+})
+
+test('filter notice', () => {
+    const filter = { p_value_threshold: 0.01, min_variants: 19, variants: 120 };
+    expect(filterNotice(defaultConfig.filtered, "ttn", filter))
+        .toBe("TTN has many coding variants (120), so only associations with p < 1e-2 are shown.");
 })

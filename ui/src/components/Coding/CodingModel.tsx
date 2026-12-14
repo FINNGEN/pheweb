@@ -1,6 +1,14 @@
 export namespace CodingModel {
     export interface Data {
         results: Row[]
+        // set when only part of the results are returned (large genes)
+        filter?: Filter
+    }
+
+    export interface Filter {
+        p_value_threshold: number
+        min_variants: number
+        variants: number
     }
 
     export interface Row {
