@@ -5,6 +5,7 @@ import { Column } from "react-table";
 import CommonDownloadTable, { DownloadTableProps } from "../../common/CommonDownloadTable";
 import {PhenotypeVariantData, PhenotypeVariantRow, UnbinnedVariant} from "./phenotypeModel";
 import { PhenotypeContext, PhenotypeState } from "./PhenotypeContext";
+import { lowInfoTrProps } from "../../common/commonLowInfo";
 
 const defaultSorted = [{
   id: 'mlogp',
@@ -36,7 +37,8 @@ const PhenotypeVariantTable = () => {
     dataToTableRows,
     tableColumns,
     tableProperties,
-    defaultSorted  }
+    defaultSorted,
+    getTrProps: lowInfoTrProps('info') }
   return <div>
     <CommonDownloadTable {...props} />
   </div>

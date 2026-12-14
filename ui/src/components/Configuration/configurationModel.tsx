@@ -33,6 +33,8 @@ export interface ApplicationConfiguration {
   readonly trackingId? :string;
 
   readonly risteysURLPrefix? :string;
+
+  readonly low_info_threshold? :number;
 }
 
 export interface ConfigurationUserInterface {

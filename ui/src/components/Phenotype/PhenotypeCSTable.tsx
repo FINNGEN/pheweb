@@ -7,6 +7,7 @@ import { getGroup } from "./phenotypeAPI";
 import { Column } from "react-table";
 import CommonDownloadTable, { DownloadTableProps } from "../../common/CommonDownloadTable";
 import { ConfigurationWindow } from "../Configuration/configurationModel";
+import { lowInfoTrProps } from "../../common/commonLowInfo";
 
 type LocusGroups =  [{ [locus_id: string]: LocusGroupEntry }];
 
@@ -53,6 +54,7 @@ const PhenotypeCSTable = () => {
                        loading={dataFilt == null}
                        columns={csInsideTableCols}
                        defaultSorted={insideCSSorting}
+                       getTrProps={lowInfoTrProps('INFO')}
                        defaultPageSize={10}
                        showPagination={true}
                        showPageSizeOptions={true}
