@@ -20,15 +20,27 @@ type Props = RouteComponentProps<{ variant?: string, gene?: string }>
 
 export const createTitle = (query: string | undefined) => query ? `coding ${query}` : 'coding';
 
-const summary = (data: CodingModel.Data, query: string) =>
-  `${query.toUpperCase()}: associations for ${new Set(data.results.map(row => row.variant)).size} coding variants`
-
-// template placeholders: {gene}, {variants}, {threshold}
-export const filterNotice = (template: string, gene: string, filter: CodingModel.Filter) =>
-  template
+// template placeholders: {gene}, {actual_variants} (variants shown), {associations} (rows shown)
+// and, when the results are filtered, {variants} (variants in the gene) and {threshold}
+export const geneNotice = (template: string, gene: string, data: CodingModel.Data): string => {
+  const notice = template
     .replace(/{gene}/g, gene.toUpperCase())
-    .replace(/{variants}/g, String(filter.variants))
-    .replace(/{threshold}/g, filter.p_value_threshold.toExponential())
+    .replace(/{actual_variants}/g, String(new Set(data.results.map(row => row.variant)).size))
+    .replace(/{associations}/g, String(data.results.length));
+  return data.filter ? notice
+    .replace(/{variants}/g, String(data.filter.variants))
+    .replace(/{threshold}/g, data.filter.p_value_threshold.toExponential()) : notice;
+}
+
+// template placeholders: {variant}, {associations} (rows shown)
+export const variantNotice = (template: string, variant: string, data: CodingModel.Data): string =>
+  template
+    .replace(/{variant}/g, variant)
+    .replace(/{associations}/g, String(data.results.length))
+
+// returns undefined when the results are not filtered
+export const filterNotice = (template: string, gene: string, data: CodingModel.Data): string | undefined =>
+  data.filter && geneNotice(template, gene, data)
 
 const Coding = (props: Props) => {
   const { variant, gene } = props.match.params;
@@ -59,6 +71,8 @@ const Coding = (props: Props) => {
     return () => { current = false; };
   }, [variant, gene]);
 
+  const filtered = gene && codingData && filterNotice(config.filtered ?? defaultConfig.filtered, gene, codingData);
+
   return (
     <div className="coding">
       <div>
@@ -67,10 +81,20 @@ const Coding = (props: Props) => {
         <HelpText text={config.help ?? defaultConfig.help} />
       </div>
       <Search />
-      {codingData && <p>{query ? summary(codingData, query) : (config.top ?? defaultConfig.top)}</p>}
-      {codingData?.filter && gene &&
-        <div className="alert alert-warning" role="alert" id="coding-filter-notice">
-          <strong>{filterNotice(config.filtered ?? defaultConfig.filtered, gene, codingData.filter)}</strong>
+      {gene && codingData && (filtered
+        ? <div className="alert alert-warning" role="alert">
+            <strong>{filtered}</strong>
+          </div>
+        : <div className="alert alert-info" role="status">
+            {geneNotice(config.gene ?? defaultConfig.gene, gene, codingData)}
+          </div>)}
+      {variant && codingData &&
+        <div className="alert alert-info" role="status">
+          {variantNotice(config.variant ?? defaultConfig.variant, variant, codingData)}
+        </div>}
+      {!query &&
+        <div className="alert alert-info" role="status">
+          {config.top ?? defaultConfig.top}
         </div>}
       <CodingTable data={codingData}
                    error={error}

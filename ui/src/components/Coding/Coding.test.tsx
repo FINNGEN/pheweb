@@ -1,7 +1,8 @@
 /* eslint-env jest */
 
-import { createTitle, filterNotice } from "./Coding";
+import { createTitle, filterNotice, geneNotice, variantNotice } from "./Coding";
 import defaultConfig from "./CodingConfig";
+import CodingModel from "./CodingModel";
 import { nullLastSort, pValueRepr } from "./CodingColumns";
 
 test('coding title', () => {
@@ -23,6 +24,20 @@ test('p-value representation', () => {
 
 test('filter notice', () => {
     const filter = { p_value_threshold: 0.01, min_variants: 19, variants: 120 };
-    expect(filterNotice(defaultConfig.filtered, "ttn", filter))
-        .toBe("TTN has 120 coding variants, so only associations with p < 1e-2 are shown.");
+    const results = [{ variant: "2-1-A-G" }, { variant: "2-1-A-G" }, { variant: "2-2-C-T" }] as CodingModel.Row[];
+    expect(filterNotice(defaultConfig.filtered, "ttn", { results, filter }))
+        .toBe("TTN has 120 coding variants in total, so only associations with p < 1e-2 are shown (2 variants, 3 associations).");
+    expect(filterNotice(defaultConfig.filtered, "ttn", { results })).toBeUndefined();
+})
+
+test('gene notice', () => {
+    const results = [{ variant: "2-1-A-G" }, { variant: "2-1-A-G" }, { variant: "2-2-C-T" }] as CodingModel.Row[];
+    expect(geneNotice(defaultConfig.gene, "ttn", { results }))
+        .toBe("TTN: 2 coding variants, 3 associations");
+})
+
+test('variant notice', () => {
+    const results = [{ variant: "14-59320544-A-G" }, { variant: "14-59320544-A-G" }] as CodingModel.Row[];
+    expect(variantNotice(defaultConfig.variant, "14-59320544-A-G", { results }))
+        .toBe("14-59320544-A-G: 2 associations");
 })
