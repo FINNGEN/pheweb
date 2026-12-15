@@ -177,8 +177,10 @@ def test_get_by_variant_no_results(dao, cursor) -> None:
 @pytest.mark.unit
 def test_get_by_gene(dao, cursor) -> None:
     cursor.fetchall.side_effect = [[{"variants": DEFAULT_LARGE_GENE_MIN_VARIANTS - 1}], [make_row()]]
-    assert len(dao.get_by_gene("SAMD11")["results"]) == 1
-    # a small gene returns every result
+    result = dao.get_by_gene("SAMD11")
+    assert len(result["results"]) == 1
+    # a small gene returns every result, so there is no filter
+    assert "filter" not in result
     assert executed(cursor) == [
         SET_MAX_LEN,
         (GENE_VARIANT_COUNT_SQL, ("SAMD11",)),
@@ -189,7 +191,12 @@ def test_get_by_gene(dao, cursor) -> None:
 @pytest.mark.unit
 def test_get_by_gene_large(dao, cursor) -> None:
     cursor.fetchall.side_effect = [[{"variants": DEFAULT_LARGE_GENE_MIN_VARIANTS}], []]
-    dao.get_by_gene("TTN")
+    result = dao.get_by_gene("TTN")
+    assert result["filter"] == {
+        "p_value_threshold": DEFAULT_LARGE_GENE_THRESHOLD,
+        "min_variants": DEFAULT_LARGE_GENE_MIN_VARIANTS,
+        "variants": DEFAULT_LARGE_GENE_MIN_VARIANTS,
+    }
     (_, _, (sql, (gene, min_mlogp))) = executed(cursor)
     assert sql == GENE_RESULTS_SQL
     assert gene == "TTN"
@@ -201,7 +208,8 @@ def test_get_by_gene_configured(dao, cursor) -> None:
     cursor.fetchall.side_effect = [[{"variants": 5}], []]
     dao.large_gene_min_variants = 5
     dao.large_gene_threshold = 1e-4
-    dao.get_by_gene("SAMD11")
+    result = dao.get_by_gene("SAMD11")
+    assert result["filter"] == {"p_value_threshold": 1e-4, "min_variants": 5, "variants": 5}
     (_, _, (_, (_, min_mlogp))) = executed(cursor)
     assert min_mlogp == pytest.approx(4.0)
 
