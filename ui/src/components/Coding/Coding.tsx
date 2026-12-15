@@ -3,7 +3,7 @@ import { RouteComponentProps } from "react-router-dom";
 import ReactTooltip from "react-tooltip";
 import 'react-table/react-table.css';
 import { ConfigurationWindow } from "../Configuration/configurationModel";
-import { setPageTitle } from "../../common/commonUtilities";
+import { mustacheSpan, setPageTitle } from "../../common/commonUtilities";
 import HelpText from "../../common/CommonHelpText";
 import CodingModel, { defaultDataset } from "./CodingModel";
 import { getTopResults, getByVariant, getByGene } from "./CodingAPI";
@@ -20,27 +20,29 @@ type Props = RouteComponentProps<{ variant?: string, gene?: string }>
 
 export const createTitle = (query: string | undefined) => query ? `coding ${query}` : 'coding';
 
-// template placeholders: {gene}, {actual_variants} (variants shown), {associations} (rows shown)
-// and, when the results are filtered, {variants} (variants in the gene) and {threshold}
-export const geneNotice = (template: string, gene: string, data: CodingModel.Data): string => {
-  const notice = template
-    .replace(/{gene}/g, gene.toUpperCase())
-    .replace(/{actual_variants}/g, String(new Set(data.results.map(row => row.variant)).size))
-    .replace(/{associations}/g, String(data.results.length));
-  return data.filter ? notice
-    .replace(/{variants}/g, String(data.filter.variants))
-    .replace(/{threshold}/g, data.filter.p_value_threshold.toExponential()) : notice;
-}
+/* Handlebars contexts for the notice templates in CodingConfig.
+ * The templates may contain HTML; values are escaped by Handlebars,
+ * so gene and variant names from the URL are shown as text.
+ */
 
-// template placeholders: {variant}, {associations} (rows shown)
-export const variantNotice = (template: string, variant: string, data: CodingModel.Data): string =>
-  template
-    .replace(/{variant}/g, variant)
-    .replace(/{associations}/g, String(data.results.length))
+// context for the gene and filtered templates:
+// {{gene}}, {{actual_variants}} (variants shown), {{associations}} (rows shown)
+// and, when the results are filtered, {{variants}} (variants in the gene) and {{threshold}}
+export const geneContext = (gene: string, data: CodingModel.Data) => ({
+  gene: gene.toUpperCase(),
+  actual_variants: new Set(data.results.map(row => row.variant)).size,
+  associations: data.results.length,
+  ...(data.filter && {
+    variants: data.filter.variants,
+    threshold: data.filter.p_value_threshold.toExponential(),
+  }),
+});
 
-// returns undefined when the results are not filtered
-export const filterNotice = (template: string, gene: string, data: CodingModel.Data): string | undefined =>
-  data.filter && geneNotice(template, gene, data)
+// context for the variant template: {{variant}}, {{associations}} (rows shown)
+export const variantContext = (variant: string, data: CodingModel.Data) => ({
+  variant,
+  associations: data.results.length,
+});
 
 const Coding = (props: Props) => {
   const { variant, gene } = props.match.params;
@@ -71,8 +73,6 @@ const Coding = (props: Props) => {
     return () => { current = false; };
   }, [variant, gene]);
 
-  const filtered = gene && codingData && filterNotice(config.filtered ?? defaultConfig.filtered, gene, codingData);
-
   return (
     <div className="coding">
       <div>
@@ -81,20 +81,20 @@ const Coding = (props: Props) => {
         <HelpText text={config.help ?? defaultConfig.help} />
       </div>
       <Search />
-      {gene && codingData && (filtered
+      {gene && codingData && (codingData.filter
         ? <div className="alert alert-warning" role="alert">
-            <strong>{filtered}</strong>
+            {mustacheSpan(config.filtered ?? defaultConfig.filtered, geneContext(gene, codingData))}
           </div>
         : <div className="alert alert-info" role="status">
-            {geneNotice(config.gene ?? defaultConfig.gene, gene, codingData)}
+            {mustacheSpan(config.gene ?? defaultConfig.gene, geneContext(gene, codingData))}
           </div>)}
       {variant && codingData &&
         <div className="alert alert-info" role="status">
-          {variantNotice(config.variant ?? defaultConfig.variant, variant, codingData)}
+          {mustacheSpan(config.variant ?? defaultConfig.variant, variantContext(variant, codingData))}
         </div>}
       {!query &&
         <div className="alert alert-info" role="status">
-          {config.top ?? defaultConfig.top}
+          {mustacheSpan(config.top ?? defaultConfig.top, {})}
         </div>}
       <CodingTable data={codingData}
                    error={error}
