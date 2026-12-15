@@ -6,6 +6,7 @@ from .auth import GoogleSignIn
 from typing import Optional
 from flask import Blueprint
 from ..text_utils import text_to_boolean
+from ..version import version as pheweb_version
 from .data_access.db import Variant
 
 from flask import Flask, jsonify, render_template, request, redirect, abort, flash, send_from_directory, session, url_for,make_response
@@ -175,6 +176,11 @@ def api_metrics():
 @is_public
 def health():
     return jsonify({'health': 'ok'})
+
+@app.route('/api/version')
+@is_public
+def api_version():
+    return jsonify({'version': pheweb_version})
 
 # see : https://stackoverflow.com/questions/44209978/serving-a-front-end-created-with-create-react-app-with-flask
 @app.route('/', defaults={'path': ''})
