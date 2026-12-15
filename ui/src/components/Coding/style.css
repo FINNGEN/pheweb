@@ -52,3 +52,8 @@
 .coding .leads th {
   padding-right: 15px;
 }
+
+/* bootstrap alerts have no top margin: keep the notices clear of the search box */
+.coding .alert {
+  margin-top: 1rem;
+}
