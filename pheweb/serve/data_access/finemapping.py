@@ -9,11 +9,17 @@ from pheweb.serve.data_access.finemapping_finemap import parse_finemap
 import numpy as np
 from itertools import chain
 
-def df_min(df, column : str):
-    row = df.loc[df[column].idxmin()]
+def df_row(df, index):
+    row = df.loc[index]
     row = row.map(lambda x: int(x) if isinstance(x, (int, np.integer)) else (None if pd.isna(x) else x))
     result = row.to_dict()
     return result
+
+def df_min(df, column : str):
+    return df_row(df, df[column].idxmin())
+
+def df_max(df, column : str):
+    return df_row(df, df[column].idxmax())
 
 def df_list(df):
     data = df.applymap(lambda x: int(x) if isinstance(x, (int, np.integer)) else (None if pd.isna(x) else x))
@@ -30,7 +36,7 @@ def finemap_lead_variant(region, path):
 
 def conditional_lead_variant(region, path):
     df = parse_conditional(path)
-    result = df_min(df, 'pvalue')
+    result = df_max(df, 'mlogp')
     return  [result]
 
 

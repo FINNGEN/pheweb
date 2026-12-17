@@ -991,7 +991,7 @@ export const conditional_layout: (region: Region) => Layout = (region: Region) =
 	    "label": "other",
 	    "class": "lz-data_layer-scatter"
 	}],
-	fields: ["association:pvalue", "association:beta", "association:sebeta", "association:rsid", "conditional:id", "conditional:chr", "conditional:position", "conditional:ref", "conditional:alt", "conditional:pvalue", "conditional:pvalue|neglog10_or_100", "conditional:beta", "conditional:sebeta", "conditional:AF", "conditional:INFO", "conditional:most_severe", "conditional:fin_enrichment"],
+	fields: ["association:pvalue", "association:beta", "association:sebeta", "association:rsid", "conditional:id", "conditional:chr", "conditional:position", "conditional:ref", "conditional:alt", "conditional:pvalue", "conditional:mlogp", "conditional:beta", "conditional:sebeta", "conditional:AF", "conditional:INFO", "conditional:most_severe", "conditional:fin_enrichment"],
         id_field: "conditional:id",
         behaviors: {
 	    onmouseover: [{action: "set", status:"selected"}],
@@ -1006,7 +1006,7 @@ export const conditional_layout: (region: Region) => Layout = (region: Region) =
 	    "hide": {
                 "and": ["unhighlighted", "unselected"]
 	    },
-	    html: '<strong>{{conditional:id}}</strong><br><strong>{{association:rsid}}</strong><br><strong>{{conditional:most_severe}}</strong><br><table><tbody><tr><td>p-value</td><td><strong>{{association:pvalue|scinotation}}</strong></td></tr><tr><td>p-value cond</td><td><strong>{{conditional:pvalue|scinotation}}</strong></td></tr><tr><td>beta</td><td><strong>{{association:beta}}</strong> ({{association:sebeta}})</td></tr><tr><td>beta cond</td><td><strong>{{conditional:beta}}</strong> ({{conditional:sebeta}})</td></tr><tr><td>AF</td><td><strong>{{conditional:AF|percent}}</strong></td></tr><tr><td>FIN enrichment</td><td><strong>{{conditional:fin_enrichment}}</strong></td></tr><tr><td>INFO</td><td><strong>{{conditional:INFO}}</strong></td></tr></tbody></table>'
+	    html: '<strong>{{conditional:id}}</strong><br><strong>{{association:rsid}}</strong><br><strong>{{conditional:most_severe}}</strong><br><table><tbody><tr><td>p-value</td><td><strong>{{association:pvalue|scinotation}}</strong></td></tr><tr><td>p-value cond</td><td><strong>{{conditional:pvalue|scinotation}}</strong></td></tr><tr><td>mlog10p cond</td><td><strong>{{conditional:mlogp|scinotation}}</strong></td></tr><tr><td>beta</td><td><strong>{{association:beta}}</strong> ({{association:sebeta}})</td></tr><tr><td>beta cond</td><td><strong>{{conditional:beta}}</strong> ({{conditional:sebeta}})</td></tr><tr><td>AF</td><td><strong>{{conditional:AF|percent}}</strong></td></tr><tr><td>FIN enrichment</td><td><strong>{{conditional:fin_enrichment}}</strong></td></tr><tr><td>INFO</td><td><strong>{{conditional:INFO}}</strong></td></tr></tbody></table>'
         },
 
         "x_axis": {
@@ -1015,7 +1015,7 @@ export const conditional_layout: (region: Region) => Layout = (region: Region) =
         },
         "y_axis": {
 	    "axis": 1,
-	    "field": "conditional:pvalue|neglog10_or_100",
+	    "field": "conditional:mlogp",
 	    "floor": 0,
 	    "upper_buffer": 0.1,
 	    "min_extent": [0, 10]
